@@ -1,16 +1,28 @@
 π's Metaprogramming bits & bobs
 ===============================
 
+(Note: most of the content/expertise is thanks to @fcard)
+
 **Goals:**
 
  - Teach through minimal targeted functional/useful/non-abstract examples (e.g. `@swap` or `@assert`) that introduce concepts in suitable contexts
 
- - Prefer to let the code illustrate/demonstrate the concepts rather than paragraphs of explanation
+ - prefer Q&A style (or Socratic Dialogue style) -- it's the best for learning!
+
+ - Prefer to let the code illustrate/demonstrate the concepts over paragraphs of explanation
 
  - Avoid linking 'required reading' to other pages -- it interrupts the narrative
 
  - Present things in a sensible order that will making learning easiest
 
+ToDo:
+
+ - more simple examples
+ - exercises! 
+   - "what would the following macro do?" 
+   - design a macro to do this
+   - diagnose and fix the following
+   - etc.
 
 **Resources:**
 
