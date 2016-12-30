@@ -23,6 +23,7 @@ ToDo:
    - design a macro to do this
    - diagnose and fix the following
    - etc.
+ - split out more pages
 
 **Resources:**
 
@@ -590,3 +591,5 @@ julia> @eval macro $(:if)(cond, then::Symbol, block)
 julia> @if true then :bar
 :bar
 ```
+
+See [@eval](https://en.wikibooks.org/wiki/Introducing_Julia/Metaprogramming#eval.28.29_and_.40eval)
