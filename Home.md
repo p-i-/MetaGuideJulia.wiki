@@ -542,7 +542,8 @@ julia> macroexpand(:(M.@m))
 
 ## `@if` macro
 
-Challenge:
+**Challenge**:
+
 ```julia
 # Want to be able to do:
 @if cond expr
@@ -554,7 +555,14 @@ if cond; expr; end
 cond && expr
 ```
 
-`macro if() end` fails with `syntax: invalid name "if"`
+**Problem** (`if` is a reserved keyword):
+
+```
+julia> macro if() end` 
+`syntax: invalid name "if"`
+```
+
+**Solution**:
 
 ```julia
 # @TotalVerb's solution:
@@ -582,108 +590,3 @@ julia> @eval macro $(:if)(cond, then::Symbol, block)
 julia> @if true then :bar
 :bar
 ```
-
-- - - 
-
-# ***ADVANCED***
-
-###@Ismael-VC
-```julia
-@eval begin
-    "do-until loop"
-    macro $(:do)(block, until::Symbol, condition)
-        until ≠ :until && 
-            error("@do expected `until` got `$until`")
-        quote
-            let
-                $block
-                @until $condition begin
-                    $block
-                end
-            end
-        end |> esc
-    end
-end
-julia> i = 0            
-0                       
-
-julia> @do begin        
-           @show i      
-           i += 1       
-       end until i == 5 
-i = 0                   
-i = 1                   
-i = 2                   
-i = 3                   
-i = 4
-```
-
-### Scott's macro:
-
-```
-"""
-Internal function to return captured line number information from AST
-
-##Parameters
-- a:     Expression in the julia type Expr
-
-##Return
-
-- Line number in the file where the calling macro was invoked
-"""
-_lin(a::Expr) = a.args[2].args[1].args[1]
-
-"""
-Internal function to return captured file name information from AST
-
-##Parameters
-- a:     Expression in the julia type Expr
-
-##Return
-- The name of the file where the macro was invoked
-"""
-_fil(a::Expr) = string(a.args[2].args[1].args[2])
-
-"""
-Internal function to determine if a symbol is a status code or variable
-"""
-function _is_status(sym::Symbol)
-    sym in (:OK, :WARNING, :ERROR) && return true
-    str = string(sym)
-    length(str) > 4 && (str[1:4] == "ERR_" || str[1:5] == "WARN_" || str[1:5] == "INFO_")
-end
-
-"""
-Internal function to return captured error code from AST
-
-##Parameters
-- a:     Expression in the julia type Expr
-
-##Return
-- Error code from the captured info in the AST from the calling macro
-"""
-_err(a::Expr) =
-    (sym = a.args[2].args[2] ; _is_status(sym) ? Expr(:., :Status, QuoteNode(sym)) : sym)
-
-"""
-Internal function to produce a call to the log function based on the macro arguments and the AST from the ()->ERRCODE anonymous function definition used to capture error code, file name and line number where the macro is used
-
-##Parameters
-- level:     Loglevel which has to be logged with macro
-- a:         Expression in the julia type Expr
-- msgs:      Optional message
-
-##Return
-- Statuscode
-"""
-function _log(level, a, msgs)
-    if isempty(msgs)
-        :( log($level, $(esc(:Symbol))($(_fil(a))), $(_lin(a)), $(_err(a)) )
-    else
-        :( log($level, $(esc(:Symbol))($(_fil(a))), $(_lin(a)), $(_err(a)), message=$(esc(msgs[1]))) )
-    end
-end
-
-macro warn(a, msgs...)  ; _log(Warning, a, msgs) ; end
-```
-
