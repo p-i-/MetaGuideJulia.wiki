@@ -873,3 +873,47 @@ julia> let a = 20
 ```
 `esc` keeps this from happening, but defaulting to always using it goes against the language design.
 A good defense for this is to keep one from using and introducing names within macros, which makes them hard to track to a human reader.
+
+
+## `@if` macro
+
+Challenge:
+```julia
+# Want to be able to do:
+@if cond expr
+
+# rather than the clumsy
+if cond; expr; end
+
+# .. or the ugly short-circuit
+cond && expr
+```
+
+`macro if() end` fails with `syntax: invalid name "if"`
+
+```julia
+# @TotalVerb's solution:
+macro _if()
+    esc(:if)
+end
+
+macro (@_if)() end
+```
+
+```julia
+# @IsmaelVC's solution:
+julia> @eval macro $(:if)(cond, then::Symbol, block)
+           if then != :then
+               error()
+           end
+           quote
+               if $cond
+                   $block
+               end
+           end |> esc
+       end
+@if (macro with 1 method)
+
+julia> @if true then :bar
+:bar
+```
