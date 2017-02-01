@@ -598,3 +598,25 @@ julia> @if true then :bar
 ```
 
 See [@eval](https://en.wikibooks.org/wiki/Introducing_Julia/Metaprogramming#eval.28.29_and_.40eval)
+
+## Multiple assignment example (@matteyas, @totalverb)
+
+```julia
+macro ===(x, y)
+    quote
+        $(esc(x)) = $(esc(y))
+        println($(Meta.quot(x)), " = ", $(esc(y)))
+    end
+end
+
+macro ===(x, y, s, t...)
+    quote
+        @=== $(esc(x)) $(esc(y))
+        @=== $(esc(s)) $(map(esc, t)...)
+    end
+end
+
+julia> @=== a 1 b 2
+a = 1
+b = 2
+```
