@@ -466,6 +466,7 @@ end
 
 Say our macro does `macro M(p,q); esc( :($p+$q) ) ; end;  @M(1,2) #gives 3`. Note it is also escaping the `+` function, and it is possible that in the calling scope the user is being a cheeky monkey and occluding the system `+(a,b)` function with their own, e.g. `let x+y = x-y; @M(1,2); end` will give -1 not 1!
 
+_Bonus Question: Why can't we do `:( esc($p+$q) )`_
 
 ##@fcard's simple macro challenge
 
