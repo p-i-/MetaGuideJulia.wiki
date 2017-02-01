@@ -461,6 +461,12 @@ end
 ```
 ...is a safer alternative.
 
+
+###Why is `quote ... end |> esc` bad? (thanks @TotalVerb)
+
+Say our macro does `macro M(p,q); esc( :($p+$q) ) ; end;  @M(1,2) #gives 3`. Note it is also escaping the `+` function, and it is possible that in the calling scope the user is being a cheeky monkey and occluding the system `+(a,b)` function with their own, e.g. `let x+y = x-y; @M(1,2); end` will give -1 not 1!
+
+
 ##@fcard's simple macro challenge
 
 Task: Swap the operands, so `swaps(1/2)` gives `2.00` i.e. `2/1`
@@ -474,7 +480,6 @@ end
 ```
 
 More macro challenges from @fcard [here](https://gist.github.com/fcard/b735e642e6613feffad2d00f3c4298bd)
-
 
 ---
 
